@@ -259,7 +259,7 @@ FlowRenderHeatmap:
                     return Math.Max(alpha, 0.1f);
             };
 
-            HeatmapRenderer.RenderHeatmap(processor.FirstMessageTimestamp, processor.LastMessageTimestamp, dataRenderingFunction, monthDrawingStrategy.Mode, drawingColor.ColorHex);
+            HeatmapRenderer.RenderHeatmap("Activity", processor.FirstMessageTimestamp, processor.LastMessageTimestamp, dataRenderingFunction, monthDrawingStrategy.Mode, drawingColor.ColorHex);
 
             var dataGrid = new Grid();
 
@@ -285,22 +285,18 @@ FlowRenderHeatmap:
             // The composition layers are used for more advanced image composition (overlappping multiple heatmaps and so on)
             if (drawCompositionLayers == true)
             {
-                AnsiConsole.WriteLine("----------- Base Calendar -------------\n♦♦♦♦");
-                HeatmapRenderer.RenderHeatmap(processor.FirstMessageTimestamp, processor.LastMessageTimestamp, 
+                HeatmapRenderer.RenderHeatmap("Base Calendar", processor.FirstMessageTimestamp, processor.LastMessageTimestamp, 
                     d => 0, monthDrawingStrategy.Mode, drawingColor.ColorHex);
 
-                AnsiConsole.WriteLine("------------- Data Only ---------------\n♦♦♦♦");
-                HeatmapRenderer.RenderHeatmap(processor.FirstMessageTimestamp, processor.LastMessageTimestamp, 
+                HeatmapRenderer.RenderHeatmap("Data Only", processor.FirstMessageTimestamp, processor.LastMessageTimestamp, 
                     dataRenderingFunction, HeatmapRenderer.MonthRenderMode.None, drawingColor.ColorHex, 
                     renderCalendar: false);
 
-                AnsiConsole.WriteLine("------------ Data as Mask -------------\n♦♦♦♦");
-                HeatmapRenderer.RenderHeatmap(processor.FirstMessageTimestamp, processor.LastMessageTimestamp,
+                HeatmapRenderer.RenderHeatmap("Data as Mask", processor.FirstMessageTimestamp, processor.LastMessageTimestamp,
                     dataRenderingFunction, HeatmapRenderer.MonthRenderMode.None, "#FFFFFF",
                     renderCalendar: false);
 
-                AnsiConsole.WriteLine("--------- Data as Binary Mask ---------\n♦♦♦♦");
-                HeatmapRenderer.RenderHeatmap(processor.FirstMessageTimestamp, processor.LastMessageTimestamp,
+                HeatmapRenderer.RenderHeatmap("Data as Binary Mask", processor.FirstMessageTimestamp, processor.LastMessageTimestamp,
                     d => processor.GetMessageCount(d) != 0 ? 1.0 : 0.0, HeatmapRenderer.MonthRenderMode.None, "#FFFFFF",
                     renderCalendar: false);
             }

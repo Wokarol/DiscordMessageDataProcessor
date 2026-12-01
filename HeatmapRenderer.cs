@@ -1,11 +1,12 @@
-﻿using Wacton.Unicolour;
+﻿using System.Text;
+using Wacton.Unicolour;
 
 namespace DiscordMessageDataProcessor;
 public static class HeatmapRenderer
 {
-    public static void RenderHeatmap(DateTime startDate, DateTime endDate, Func<DateTime, double> convertDateToValue, MonthRenderMode monthRenderMode = MonthRenderMode.None, string? hexColor = null, bool renderCalendar = true)
+    public static void RenderHeatmap(string name, DateTime startDate, DateTime endDate, Func<DateTime, double> convertDateToValue, MonthRenderMode monthRenderMode = MonthRenderMode.None, string? hexColor = null, bool renderCalendar = true)
     {
-        var baseColor = new Unicolour(renderCalendar ? "#151B23" : "#000000" /* For some reason this is black on CMD, so that's what I roll with */);
+        var baseColor = new Unicolour(renderCalendar ? "#151B23" : "#000000");
         var activeColor = new Unicolour(hexColor ?? "#5865F2");
 
         var normalizedStartDate = new DateTime(startDate.Year, startDate.Month, startDate.Day, 0, 0, 0, 0);
@@ -19,7 +20,8 @@ public static class HeatmapRenderer
             throw new Exception($"Tried to render years from {startYear} to {endYear}. Are you sure it's correct?");
         }
 
-        AnsiConsole.WriteLine();
+
+        StringBuilder heatmapContent = new StringBuilder();
 
         for (int year = startYear; year <= endYear; year++)
         {
@@ -27,11 +29,11 @@ public static class HeatmapRenderer
             {
                 if (row == 0 && renderCalendar)
                 {
-                    AnsiConsole.Write($"{year,-5}");
+                    heatmapContent.Append($"{year,-5}");
                 }
                 else
                 {
-                    AnsiConsole.Write($"{"",-5}");
+                    heatmapContent.Append($"{"",-5}");
                 }
 
                 for (int week = 0; week < 53; week++)
@@ -41,7 +43,7 @@ public static class HeatmapRenderer
 
                     if (cellDate == null)
                     {
-                        AnsiConsole.Write("  ");
+                        heatmapContent.Append("  ");
                         continue;
                     }
 
@@ -59,12 +61,12 @@ public static class HeatmapRenderer
 
                     if (monthRenderMode == MonthRenderMode.Separation && bordersDifferentMonthOnLeft)
                     {
-                        fillString = "    ";
+                        fillString = $"[white on {background}]    [/]";
                     }
 
                     if (monthRenderMode == MonthRenderMode.Lines && bordersDifferentMonthOnLeft)
                     {
-                        fillString = $"[grey27]│[/]";
+                        fillString = $"[grey27 on {background}]│[/]";
                     }
 
                     if (monthRenderMode == MonthRenderMode.Background && cellDate.Value.Day == 1)
@@ -72,14 +74,22 @@ public static class HeatmapRenderer
                         background = "#21262E";
                     }
 
-                    AnsiConsole.Markup($"{fillString}[{c.Hex} on {background}]{renderChar}[/]");
+                    heatmapContent.Append($"[white on {background}]{fillString}[/][{c.Hex} on {background}]{renderChar}[/]");
                 }
 
-                AnsiConsole.WriteLine();
+                heatmapContent.AppendLine();
             }
 
-            AnsiConsole.WriteLine();
+            heatmapContent.AppendLine();
         }
+
+        var panel = new Panel(new Markup(heatmapContent.ToString()))
+            .Header(name)
+            .Padding(1, 1)
+            ;
+
+
+        AnsiConsole.Write(panel);
     }
 
     private static DateTime? DateFromCell(int year, int week, int row)
